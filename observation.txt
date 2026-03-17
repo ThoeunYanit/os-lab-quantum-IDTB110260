@@ -1,0 +1,14 @@
+Run 1: 78  (16 integer errors occurred)
+Run 2: 84  (12 integer errors occurred)
+Run 3: 78  (9 integer errors occurred)
+Run 4: 72  (17 integer errors occurred)
+Run 5: 78  (7 integer errors occurred)
+
+Explanation: The inventory value differs every run because the Linux OS scheduler
+executes the 50 background processes in a non-deterministic order. The error
+"[: : integer expression expected" is direct evidence of the race condition —
+when one process truncates inventory.txt mid-write, another process reads an
+empty file and the integer comparison fails. These failed reads cause transactions
+to be skipped entirely, leaving inventory higher than expected. Since scheduling
+changes every execution, both the error count and final inventory value vary
+each run.
